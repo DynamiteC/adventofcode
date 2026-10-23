@@ -9,15 +9,16 @@ const example = readFileSync(
 );
 
 /**
- * The example test is the red-green gate. Invalid IDs (a digit sequence
- * repeated twice) in the sample ranges sum to 1227775554.
+ * The example test is the red-green gate. Part 1 (blocks repeated exactly
+ * twice) sums to 1227775554; Part 2 (blocks repeated at least twice) sums to
+ * 4174379265.
  */
 describe("day 02: Gift Shop", () => {
   it("part1 matches the sample", () => {
     expect(part1(example)).toBe(1227775554);
   });
 
-  it.skip("part2 matches the sample", () => {
-    expect(part2(example)).toBe(0); // TODO: fill once Part 2 unlocks
+  it("part2 matches the sample", () => {
+    expect(part2(example)).toBe(4174379265);
   });
 });

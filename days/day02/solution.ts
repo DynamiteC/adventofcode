@@ -55,7 +55,43 @@ export function part1(input: string): number {
   return total;
 }
 
+/**
+ * Part 2: an ID is invalid if it is a digit block repeated AT LEAST twice
+ * (123123123 is 123 x3, 1111111 is 1 x7). A number can decompose into a
+ * repeated block in several ways (222222 = 2x6 = 22x3 = 222x2), so we collect
+ * unique invalid IDs in a Set before summing to avoid double counting.
+ *
+ * Still candidate-driven, never scanning ranges: enumerate block value b of
+ * length L (no leading zero) and repeat count k >= 2 with L*k <= maxDigits,
+ * build b repeated k times, and keep those inside some range.
+ */
 export function part2(input: string): number {
-  void input;
-  throw new Error("Part 2 not yet implemented");
+  const ranges = parse(input);
+  const maxHi = ranges.reduce((m, r) => Math.max(m, r.hi), 0);
+  const maxDigits = String(maxHi).length;
+
+  const invalid = new Set<number>();
+
+  for (let blockLen = 1; blockLen <= Math.floor(maxDigits / 2); blockLen++) {
+    const start = blockLen === 1 ? 1 : 10 ** (blockLen - 1);
+    const end = 10 ** blockLen; // exclusive
+    for (let b = start; b < end; b++) {
+      // Build b repeated k times, stopping once it exceeds maxHi.
+      let id = b;
+      for (let k = 2; blockLen * k <= maxDigits; k++) {
+        id = id * 10 ** blockLen + b;
+        if (id > maxHi) break;
+        for (const r of ranges) {
+          if (id >= r.lo && id <= r.hi) {
+            invalid.add(id);
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  let total = 0;
+  for (const id of invalid) total += id;
+  return total;
 }
