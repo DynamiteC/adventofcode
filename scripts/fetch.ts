@@ -3,9 +3,10 @@
  * Puzzle fetcher. Usage: make fetch D=01 YEAR=2025  (or pnpm fetch 01 2025)
  *
  * Downloads two things using the AOC_SESSION cookie from .env:
- *   - your personal puzzle input    -> days/dayXX/input.txt
- *   - the puzzle prose as Markdown   -> days/dayXX/puzzle.md
+ *   - your personal puzzle input    -> days/<year>/dayXX/input.txt
+ *   - the puzzle prose as Markdown   -> days/<year>/dayXX/puzzle.md
  *
+ * Year resolves as: CLI arg > AOC_YEAR env > 2026 (the current season).
  * Both files are gitignored: input is per-account and not for redistribution,
  * and puzzle prose is AoC's copyrighted text.
  *
@@ -119,7 +120,7 @@ loadEnv();
 
 const day = normalizeDay(process.argv[2]);
 const dayNum = Number(day);
-const year = Number(process.argv[3] ?? process.env.AOC_YEAR ?? 2025);
+const year = Number(process.argv[3] ?? process.env.AOC_YEAR ?? 2026);
 const session = process.env.AOC_SESSION;
 const force = Boolean(process.env.FORCE);
 
@@ -130,7 +131,7 @@ if (!session) {
   process.exit(1);
 }
 
-const dayDir = join(root, "days", `day${day}`);
+const dayDir = join(root, "days", String(year), `day${day}`);
 mkdirSync(dayDir, { recursive: true });
 const inputPath = join(dayDir, "input.txt");
 const puzzlePath = join(dayDir, "puzzle.md");
@@ -141,7 +142,7 @@ function hasContent(path: string): boolean {
 
 // --- Fetch puzzle prose -> puzzle.md ---
 if (hasContent(puzzlePath) && !force) {
-  console.log(`days/day${day}/puzzle.md already populated. Pass FORCE=1 to refetch.`);
+  console.log(`days/${year}/day${day}/puzzle.md already populated. Pass FORCE=1 to refetch.`);
 } else {
   const url = `https://adventofcode.com/${year}/day/${dayNum}`;
   console.log(`Fetching puzzle ${url} ...`);
@@ -158,12 +159,12 @@ if (hasContent(puzzlePath) && !force) {
     process.exit(1);
   }
   writeFileSync(puzzlePath, md);
-  console.log(`Saved ${md.length} bytes to days/day${day}/puzzle.md`);
+  console.log(`Saved ${md.length} bytes to days/${year}/day${day}/puzzle.md`);
 }
 
 // --- Fetch personal input -> input.txt ---
 if (hasContent(inputPath) && !force) {
-  console.log(`days/day${day}/input.txt already populated. Pass FORCE=1 to refetch.`);
+  console.log(`days/${year}/day${day}/input.txt already populated. Pass FORCE=1 to refetch.`);
 } else {
   const url = `https://adventofcode.com/${year}/day/${dayNum}/input`;
   console.log(`Fetching input ${url} ...`);
@@ -177,5 +178,5 @@ if (hasContent(inputPath) && !force) {
   }
   const body = await res.text();
   writeFileSync(inputPath, body);
-  console.log(`Saved ${body.length} bytes to days/day${day}/input.txt`);
+  console.log(`Saved ${body.length} bytes to days/${year}/day${day}/input.txt`);
 }
